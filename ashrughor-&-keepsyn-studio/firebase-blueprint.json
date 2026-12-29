@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "Story": {
+      "title": "Story",
+      "description": "Metadata and preview record for a submitted life story. Full text lives in chunked subcollection documents to support 100,000+ word submissions.",
+      "type": "object",
+      "properties": {
+        "serialNumber": { "type": "integer", "description": "Sequential queue number assigned at creation." },
+        "title": { "type": "string", "maxLength": 200 },
+        "preview": { "type": "string", "maxLength": 600 },
+        "wordCount": { "type": "integer" },
+        "charCount": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "language": { "type": "string", "enum": ["bn", "en"] },
+        "submitterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "submitterUid": { "type": "string", "maxLength": 128 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "ipRegion": { "type": "string", "maxLength": 120 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "feedback": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["pending", "in_review", "selected", "completed", "rejected"] },
+        "aiRating": { "type": "integer" },
+        "aiRecommendedChannel": { "type": "string", "enum": ["ashrughor", "keepsyn", "unassigned"] },
+        "aiSummary": { "type": "string", "maxLength": 1500 },
+        "aiEmotionalHook": { "type": "string", "maxLength": 600 },
+        "aiGenre": { "type": "string", "maxLength": 80 },
+        "adminNotes": { "type": "string", "maxLength": 4000 },
+        "keepIdentityPrivate": { "type": "boolean" },
+        "identityNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "serialNumber", "title", "preview", "wordCount", "charCount", "chunkCount",
+        "language", "submitterName", "country", "countryCode", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "StoryChunk": {
+      "title": "StoryChunk",
+      "description": "Chunked body segment of a long life story, safely below Firestore 1MB document limit.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "integer" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["index", "content", "createdAt"]
+    },
+    "PublishedVideo": {
+      "title": "PublishedVideo",
+      "description": "Publicly published YouTube video record. Intentionally contains zero story body text or submitter personal data.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80 },
+        "youtubeUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "youtubeId": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^[a-zA-Z0-9_\\-]{11}$" },
+        "titleBn": { "type": "string", "maxLength": 200 },
+        "titleEn": { "type": "string", "maxLength": 200 },
+        "channel": { "type": "string", "enum": ["ashrughor", "keepsyn"] },
+        "featuredOnHome": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "likeCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["youtubeUrl", "youtubeId", "titleBn", "titleEn", "channel", "featuredOnHome", "published", "order", "createdAt", "updatedAt"]
+    },
+    "VideoLike": {
+      "title": "VideoLike",
+      "description": "Per-user website like marker for a published video.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Moderated viewer comment on a published video. Signed-in users can create pending comments; public reads only approved comments.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "authorName", "text", "status", "createdAt", "updatedAt"]
+    },
+    "PublicStats": {
+      "title": "PublicStats",
+      "description": "Aggregate story counters exposed publicly without any personal data.",
+      "type": "object",
+      "properties": {
+        "totalStories": { "type": "integer" },
+        "videosCompleted": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalStories", "videosCompleted", "updatedAt"]
+    },
+    "PublicSettings": {
+      "title": "PublicSettings",
+      "description": "Editable portal configuration for social links, visibility flags, Monetag trigger, contact details, and thank-you copy.",
+      "type": "object",
+      "properties": {
+        "monetagEnabled": { "type": "boolean" },
+        "monetagDirectLink": { "type": "string", "maxLength": 500 },
+        "monetagLinks": { "type": "array" },
+        "youtubeAshrughor": { "type": "string", "maxLength": 500 },
+        "youtubeKeepsyn": { "type": "string", "maxLength": 500 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "xUrl": { "type": "string", "maxLength": 500 },
+        "tiktokUrl": { "type": "string", "maxLength": 500 },
+        "socialLinks": { "type": "object" },
+        "socialLinksByLang": { "type": "object" },
+        "visibility": { "type": "object" },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "contactEmailBd": { "type": "string", "maxLength": 160 },
+        "contactEmailIntl": { "type": "string", "maxLength": 160 },
+        "thankYouBn": { "type": "string", "maxLength": 1500 },
+        "thankYouEn": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "monetagEnabled", "monetagDirectLink", "youtubeAshrughor", "youtubeKeepsyn",
+        "facebookUrl", "instagramUrl", "xUrl", "tiktokUrl", "thankYouBn", "thankYouEn", "updatedAt"
+      ]
+    },
+    "VisitorLog": {
+      "title": "VisitorLog",
+      "description": "Lightweight anonymized analytics visit entry.",
+      "type": "object",
+      "properties": {
+        "country": { "type": "string", "maxLength": 80 },
+        "countryCode": { "type": "string", "maxLength": 8 },
+        "lang": { "type": "string", "enum": ["bn", "en"] },
+        "device": { "type": "string", "enum": ["Mobile", "Tablet", "Desktop", "TV"] },
+        "referrer": { "type": "string", "maxLength": 120 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "submittedStory": { "type": "boolean" },
+        "submittedStoryId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["country", "countryCode", "lang", "device", "referrer", "dateKey", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Google Sign-In member directory record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "country": { "type": "string", "maxLength": 80 },
+        "storyCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "country", "storyCount", "createdAt", "lastLoginAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Submitted stories metadata; PII and full listings restricted to admin or owning authenticated submitter."
+    },
+    "/stories/{storyId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/StoryChunk" },
+      "description": "Chunked body segments for long life stories."
+    },
+    "/publishedVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/PublishedVideo" },
+      "description": "Published YouTube video cards shown on the public portal (no story text or PII)."
+    },
+    "/publishedVideos/{videoId}/likes/{uid}": {
+      "schema": { "$ref": "#/entities/VideoLike" },
+      "description": "Per-user website likes for published videos."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Moderated comments on published videos (sign-in required to post)."
+    },
+    "/stats/public": {
+      "schema": { "$ref": "#/entities/PublicStats" },
+      "description": "Aggregate story counters publicly readable by homepage."
+    },
+    "/settings/public": {
+      "schema": { "$ref": "#/entities/PublicSettings" },
+      "description": "Editable portal links, visibility toggles, Monetag URLs, contact settings, and Thank-You messages."
+    },
+    "/visitors/{visitId}": {
+      "schema": { "$ref": "#/entities/VisitorLog" },
+      "description": "Anonymized visitor log entries readable only by admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Google Sign-In user profiles."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role records."
+    }
+  }
+}

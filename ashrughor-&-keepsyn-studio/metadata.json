@@ -1,0 +1,6 @@
+{
+  "name": "Ashrughor & Keepsyn Studio",
+  "description": "Dual-language emotional storytelling portal (অশ্রুঘর & Keepsyn) where viewers share personal life stories to be transformed into animated YouTube episodes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
